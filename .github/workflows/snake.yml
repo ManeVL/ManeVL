@@ -1,0 +1,41 @@
+name: 🐍 Voeder de slang & bouw de stad
+
+on:
+  schedule:
+    - cron: "0 3 * * *" # elke nacht om 03:00 UTC (rond de tijd dat ik ga slapen)
+  workflow_dispatch:     # manueel starten via de Actions-tab
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Genereer de Java-slang
+        uses: Platane/snk@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/github-snake.svg?color_snake=#F89820&color_dots=#ebedf0,#c6d9e8,#94b8d3,#5382A1,#2f5a7a
+            dist/github-snake-dark.svg?palette=github-dark&color_snake=#F89820&color_dots=#161b22,#1e3a5f,#2b5a8a,#3d7ab8,#5382A1
+
+      - name: Bouw de 3D-stad
+        uses: yoshi389111/github-profile-3d-contrib@v0.9.3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          USERNAME: ${{ github.repository_owner }}
+
+      - name: Verzamel alles
+        run: cp -r profile-3d-contrib dist/
+
+      - name: Push naar de output-branch
+        uses: crazy-max/ghaction-github-pages@v5.1.0
+        with:
+          target_branch: output
+          build_dir: dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
