@@ -29,13 +29,17 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           USERNAME: ${{ github.repository_owner }}
 
+      # dist/ is aangemaakt door de snk-container (root), dus we verzamelen alles in een eigen map
       - name: Verzamel alles
-        run: cp -r profile-3d-contrib dist/
+        run: |
+          mkdir -p site
+          cp dist/*.svg site/
+          cp -r profile-3d-contrib site/
 
       - name: Push naar de output-branch
         uses: crazy-max/ghaction-github-pages@v5.1.0
         with:
           target_branch: output
-          build_dir: dist
+          build_dir: site
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
